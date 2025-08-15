@@ -80,11 +80,6 @@ const GhostEmptyState = () => {
 // Force dynamic rendering
 export const dynamic = "force-dynamic";
 import { useRouter } from "next/navigation";
-
-// Check if we're in a build environment
-const isBuildEnv =
-  typeof window === "undefined" &&
-  process.env.NEXT_PHASE === "phase-production-build";
 import { SignedIn, SignedOut, useUser } from "@/components/AuthWrapper";
 import { RedirectToSignIn } from "@clerk/nextjs";
 import Link from "next/link";
@@ -282,24 +277,6 @@ export default function Dashboard() {
     loadJobApplications();
   }, [isSignedIn]);
 
-  // Redirect if not signed in (skip during build)
-  if (!isSignedIn && !isBuildEnv) {
-    return <RedirectToSignIn />;
-  }
-
-  // During build, return a placeholder
-  if (isBuildEnv) {
-    return (
-      <main className="min-h-screen p-6 md:p-12">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center py-24">
-            <p className="text-gray-600">Dashboard - Sign in required</p>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
   // Show loading state while fetching job applications
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -418,7 +395,11 @@ export default function Dashboard() {
                     <li key={job.id} className="relative">
                       <button
                         onClick={() => setSelectedJobId(job.id)}
-                        className={`w-full text-left p-4 rounded-lg transition-all ${selectedJobId === job.id ? "bg-blue-50 border border-blue-200 shadow-md" : "hover:bg-gray-50 border border-gray-100 hover:shadow-sm"}`}
+                        className={`w-full text-left p-4 rounded-lg transition-all ${
+                          selectedJobId === job.id
+                            ? "bg-blue-50 border border-blue-200 shadow-md"
+                            : "hover:bg-gray-50 border border-gray-100 hover:shadow-sm"
+                        }`}
                       >
                         <div className="font-medium truncate pr-8 text-gray-900">
                           {job.jobTitle}
@@ -529,7 +510,11 @@ export default function Dashboard() {
                                   "coverLetter"
                                 )
                               }
-                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors shadow-sm ${copySuccess === "coverLetter" ? "bg-green-100 text-green-700" : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"}`}
+                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors shadow-sm ${
+                                copySuccess === "coverLetter"
+                                  ? "bg-green-100 text-green-700"
+                                  : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                              }`}
                             >
                               {copySuccess === "coverLetter" ? (
                                 <>
@@ -562,7 +547,11 @@ export default function Dashboard() {
                                   "resumeOptimizations"
                                 )
                               }
-                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors ${copySuccess === "resumeOptimizations" ? "bg-green-100 text-green-700" : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"}`}
+                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors ${
+                                copySuccess === "resumeOptimizations"
+                                  ? "bg-green-100 text-green-700"
+                                  : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                              }`}
                             >
                               {copySuccess === "resumeOptimizations" ? (
                                 <>
@@ -593,7 +582,11 @@ export default function Dashboard() {
                                   "platformMessage"
                                 )
                               }
-                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors ${copySuccess === "platformMessage" ? "bg-green-100 text-green-700" : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"}`}
+                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors ${
+                                copySuccess === "platformMessage"
+                                  ? "bg-green-100 text-green-700"
+                                  : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                              }`}
                             >
                               {copySuccess === "platformMessage" ? (
                                 <>
@@ -624,7 +617,11 @@ export default function Dashboard() {
                                   "coldEmail"
                                 )
                               }
-                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors ${copySuccess === "coldEmail" ? "bg-green-100 text-green-700" : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"}`}
+                              className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition-colors ${
+                                copySuccess === "coldEmail"
+                                  ? "bg-green-100 text-green-700"
+                                  : "text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                              }`}
                             >
                               {copySuccess === "coldEmail" ? (
                                 <>
@@ -699,7 +696,6 @@ export default function Dashboard() {
               You need to be signed in to access your saved job applications and
               generated content.
             </p>
-            {!isBuildEnv && <RedirectToSignIn />}
           </div>
         </SignedOut>
       </div>

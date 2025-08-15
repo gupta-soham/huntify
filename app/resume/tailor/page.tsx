@@ -16,15 +16,9 @@ import { ArrowLeft, Copy, Edit, FileText, Loader2, Save } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-// Check if we're in a build environment
-const isBuildEnv =
-  typeof window === "undefined" &&
-  process.env.NEXT_PHASE === "phase-production-build";
-
 export default function ResumeTailorPage() {
-  // Skip Clerk hooks during build
-  const userInfo = !isBuildEnv ? useUser() : { user: null, isSignedIn: false };
-  const { user, isSignedIn } = userInfo;
+  // Use Clerk hooks directly
+  const { user, isSignedIn } = useUser();
   const [userProfile, setUserProfile] = useState<User | null>(null);
   const [resumeContent, setResumeContent] = useState("");
   const [jobTitle, setJobTitle] = useState("");
@@ -89,18 +83,19 @@ export default function ResumeTailorPage() {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [optimizedContent, activeTab]);
 
-  // Redirect if not signed in (skip during build)
-  if (!isSignedIn && !isBuildEnv) {
-    return <RedirectToSignIn />;
-  }
-
-  // During build, return a placeholder
-  if (isBuildEnv) {
+  // Handle authentication state properly for production
+  if (!isSignedIn) {
     return (
       <main className="min-h-screen p-6 md:p-12 bg-gray-50">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center py-24">
-            <p className="text-gray-600">Resume Tailor - Sign in required</p>
+          <div className="text-center py-24 bg-white rounded-lg shadow-sm border border-gray-100">
+            <h2 className="text-2xl font-semibold mb-4">
+              Sign in to tailor your resume
+            </h2>
+            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+              You need to be signed in to access the resume tailoring feature.
+            </p>
+            <RedirectToSignIn />
           </div>
         </div>
       </main>
@@ -206,7 +201,6 @@ export default function ResumeTailorPage() {
     try {
       await navigator.clipboard.writeText(optimizedContent);
       // Show success feedback (you could add a toast here)
-      console.log("Resume copied to clipboard");
     } catch (error) {
       console.error("Error copying to clipboard:", error);
       setError("Failed to copy to clipboard");
@@ -514,7 +508,7 @@ export default function ResumeTailorPage() {
             <p className="text-gray-600 mb-6 max-w-md mx-auto">
               You need to be signed in to access the resume tailoring feature.
             </p>
-            {!isBuildEnv && <RedirectToSignIn />}
+            <RedirectToSignIn />
           </div>
         </SignedOut>
 

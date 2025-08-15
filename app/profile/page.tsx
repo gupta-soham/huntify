@@ -44,11 +44,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ProfileSections from "./ProfileSections";
 
-// Check if we're in a build environment
-const isBuildEnv =
-  typeof window === "undefined" &&
-  process.env.NEXT_PHASE === "phase-production-build";
-
 // Date formatting utilities
 const formatDateToDisplay = (dateString: string): string => {
   if (!dateString) return "";
@@ -127,8 +122,7 @@ const DatePicker = ({
 };
 
 export default function Profile() {
-  const userInfo = !isBuildEnv ? useUser() : { user: null, isSignedIn: false };
-  const { user, isSignedIn } = userInfo;
+  const { user, isSignedIn } = useUser();
   const [userProfile, setUserProfile] = useState<User | null>(null);
   const [fullProfile, setFullProfile] = useState<UserProfile | null>(null);
   const [resumeContent, setResumeContent] = useState("");
@@ -165,7 +159,6 @@ export default function Profile() {
 
         // Get full structured profile
         const fullProfileData = await getFullUserProfile();
-        console.log("Full Profile Data:", fullProfileData);
         setFullProfile(fullProfileData);
 
         if (profile?.resumeContent && !resumeContent && !isEditing) {
@@ -183,24 +176,9 @@ export default function Profile() {
     loadUserProfile();
   }, [isSignedIn]);
 
-  // Redirect if not signed in (skip during build)
-  if (!isSignedIn && !isBuildEnv) {
+  // Redirect if not signed in
+  if (!isSignedIn) {
     return <RedirectToSignIn />;
-  }
-
-  // During build, return a placeholder
-  if (isBuildEnv) {
-    return (
-      <main className="min-h-screen p-6 md:p-12 bg-gray-50 dark:bg-gray-900">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center py-24">
-            <p className="text-gray-600 dark:text-gray-300">
-              Profile page - Sign in required
-            </p>
-          </div>
-        </div>
-      </main>
-    );
   }
 
   // Show loading state while fetching user profile
