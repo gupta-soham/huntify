@@ -1,0 +1,122 @@
+\documentclass[]{resume-openfont}
+
+\pagestyle{fancy}
+\resetHeaderAndFooter
+
+%--------------------------------------------------------------
+% Convenience command - make it easy to fill template
+
+% Create job position command. Parameters: company, position, location, when
+\newcommand{\resumeHeading}[4]{\runsubsection{\uppercase{#1}}\descript{ | #2}\hfill\location{#3 | #4}\fakeNewLine}
+
+% Create education heading. Parameters: Name, degree, location, when
+\newcommand{\educationHeading}[4]{\runsubsection{#1}\hspace*{\fill}  \location{#3 | #4}\\
+\descript{#2}\fakeNewLine}
+
+% Create project heading. Parameters: Name, link, Tech stack
+\newcommand{\projectHeading}[3]{\Project{#1}{#2}
+\descript{#3}\\}
+
+\newcommand{\projectHeadingWithDate}[4]{\Project{#1}{#2}
+\descript{#3 | #4}\\}
+
+% Parameters: courses
+\newcommand{\courseWork}[1]{\textbf{Coursework:} #1}
+
+% Parameters: courses
+\newcommand{\teacherAssistant}[1]{\textbf{Teacher Assistant (TA):} #1}
+ 
+%--------------------------------------------------------------
+\begin{document}
+
+%--------------------------------------------------------------
+%     Profile
+%--------------------------------------------------------------
+\newcommand{\yourName}{Your Name}
+% How you want it to show up on the resume
+\newcommand{\yourWebsite}{Portfolio}
+% vs how you want it to show up. If it's the same you can just replace "\yourWebsiteLink" with "yourWebsite"
+\newcommand{\yourWebsiteLink}{https://yourwebsite.com}
+\newcommand{\yourEmail}{your.email@example.com}
+\newcommand{\yourPhone}{+1-234-567-8900}
+\newcommand{\githubUserName}{your-github}
+\newcommand{\linkedInUserName}{your-linkedin}
+
+\begin{center}
+    \Huge \scshape \latoRegular{\yourName} \\ \vspace{1pt}
+    \small \href{mailto:\yourEmail}{\underline{\yourEmail}}  $|$  \href{tel:\yourPhone}{\underline{\yourPhone}} $|$ 
+    \href{https://www.linkedin.com/in/\linkedInUserName}{\underline{linkedIn/\linkedInUserName}} $|$
+    \href{https://github.com/\githubUserName}{\underline{github/\githubUserName}} 
+     $|$ \href{\yourWebsiteLink}{\underline{\yourWebsite}}
+\end{center}
+
+%--------------------------------------------------------------
+%     Education
+%--------------------------------------------------------------
+\section{Education}
+% Put school first and degree second if your school is reputable
+\educationHeading{Your University}{Your Degree}{City, State}{2020-2024}
+\courseWork{Course 1; Course 2; Course 3; Course 4; Course 5; Course 6}
+\sectionsep
+
+%--------------------------------------------------------------
+%     Skills
+%--------------------------------------------------------------
+\section{Skills}
+\begin{skillList}
+\doubleItem{Languages:}{JavaScript, TypeScript, Python, Java, SQL}{Frameworks:}{React, Next.js, Express.js, Node.js}
+\\
+\doubleItem{Frontend:}{HTML, CSS, Tailwind CSS, Material UI}{Backend:}{REST APIs, GraphQL, WebSockets}
+\\
+\doubleItem{Databases:}{PostgreSQL, MongoDB, Redis}{Tools:}{Git, Docker, AWS, CI/CD}
+\end{skillList}
+\sectionsep
+
+%--------------------------------------------------------------
+%     Experience
+%--------------------------------------------------------------
+\section{Work Experience}
+\resumeHeading{Company Name}{Position}{Location}{Start Date -- End Date}
+\begin{bullets}
+    \item Accomplished [specific achievement] by implementing [specific technology/method]
+    \item Improved [specific metric] by [percentage] through [specific action]
+    \item Developed [specific feature/system] that [specific result]
+\end{bullets}
+
+\resumeHeading{Another Company}{Another Position}{Location}{Start Date -- End Date}
+\begin{bullets}
+    \item Led [specific project/team] resulting in [specific outcome]
+    \item Reduced [specific metric] by [percentage] by [specific action]
+    \item Created [specific tool/system] that [specific benefit]
+\end{bullets}
+\sectionsep
+
+%--------------------------------------------------------------
+%     Projects (XYZ Style)
+%--------------------------------------------------------------
+\section{Projects}
+
+\projectHeading{Project Name}{https://project-link.com/}{React, Node.js, MongoDB, Express}
+\begin{bullets}
+    \item Developed a [type of application] that [specific functionality]
+    \item Implemented [specific feature] using [specific technology] resulting in [specific benefit]
+\end{bullets}
+\sectionsep
+
+\projectHeading{Another Project}{https://another-project.com/}{Python, Django, PostgreSQL}
+\begin{bullets}
+    \item Created a [type of system] that [specific functionality]
+    \item Designed and implemented [specific component] that [specific result]
+\end{bullets}
+\sectionsep
+
+%--------------------------------------------------------------
+%     Achievements
+%--------------------------------------------------------------
+\section{Achievements}
+\begin{bullets}
+    \item Received [specific award/recognition] for [specific accomplishment]
+    \item Participated in [specific competition/event] and achieved [specific result]
+\end{bullets}
+\sectionsep
+\end{document}
