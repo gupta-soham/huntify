@@ -161,27 +161,6 @@ export function Navbar() {
           }}
         >
           <div className="flex flex-col h-full p-6">
-            <div className="flex justify-end mb-8">
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-2 text-gray-600 hover:text-gray-900 transition-colors"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
-
             <nav className="flex flex-col gap-6">
               <a
                 href="#features"
