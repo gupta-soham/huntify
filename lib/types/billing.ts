@@ -1,4 +1,4 @@
-// Billing and subscription types for Easy Hunting
+// Billing and subscription types
 
 export type PlanType = 'base' | 'premium' | 'pro' | 'free'
 

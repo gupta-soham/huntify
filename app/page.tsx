@@ -62,7 +62,7 @@ export default function LandingPage() {
                 asChild
               >
                 <Link href="/plans">
-                  Start Free Trial
+                  Start for Free Today
                   <ArrowRight className="ml-3 h-5 w-5" />
                 </Link>
               </Button>
@@ -76,8 +76,8 @@ export default function LandingPage() {
             </div>
 
             <div className="flex items-center justify-center space-x-12 pt-8">
-              <div className="flex items-center space-x-3">
-                <div className="flex -space-x-3">
+              <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <div className="flex flex-row sm:-space-x-3 gap-[-1px] sm:gap-0">
                   <Image
                     src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=40&h=40&fit=crop&crop=face&auto=format"
                     alt="User 1"

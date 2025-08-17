@@ -1,4 +1,4 @@
-# Easy Hunting - AI-Powered Job Application Assistant
+# Huntify - AI-Powered Job Application Assistant
 
 An intelligent job application platform that helps job seekers create tailored, professional content for their applications using AI.
 
@@ -75,7 +75,7 @@ This project uses a beautiful **modern design system** with:
 
 ```bash
 git clone <repository-url>
-cd easy-hunting
+cd huntify
 ```
 
 2. **Install dependencies**
@@ -116,7 +116,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the application.
 ## 📁 Project Structure
 
 ```
-easy-hunting/
+huntify/
 ├── app/                    # Next.js App Router pages and API routes
 │   ├── actions/           # Server actions for data mutations
 │   ├── api/              # API route handlers

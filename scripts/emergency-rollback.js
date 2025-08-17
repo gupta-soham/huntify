@@ -117,7 +117,7 @@ async function rollbackDocker() {
 
     // Check if previous image exists
     try {
-      execSync("docker image inspect easy-hunting:previous", {
+      execSync("docker image inspect huntify:previous", {
         stdio: "pipe",
       });
       log("Previous image found");
@@ -126,10 +126,10 @@ async function rollbackDocker() {
 
       // Tag current image as backup
       try {
-        execSync("docker tag easy-hunting:latest easy-hunting:backup", {
+        execSync("docker tag huntify:latest huntify:backup", {
           stdio: "inherit",
         });
-        log("Current image backed up as easy-hunting:backup");
+        log("Current image backed up as huntify:backup");
       } catch (tagError) {
         logError("Failed to create backup image");
         throw tagError;
@@ -141,7 +141,7 @@ async function rollbackDocker() {
       );
       log("To rollback Docker deployment:");
       log("1. Checkout previous working commit: git checkout <commit-hash>");
-      log("2. Rebuild image: docker build -t easy-hunting:rollback .");
+      log("2. Rebuild image: docker build -t huntify:rollback .");
       log("3. Update docker-compose.yml to use rollback image");
       log("4. Start services: docker-compose up -d");
       return;
@@ -151,8 +151,8 @@ async function rollbackDocker() {
     const rollbackCompose = `version: '3.8'
 
 services:
-  easy-hunting:
-    image: easy-hunting:previous
+  huntify:
+    image: huntify:previous
     ports:
       - "3000:3000"
     environment:
@@ -191,9 +191,9 @@ services:
     logError("Docker rollback failed");
     log("Manual Docker rollback steps:");
     log("1. Stop current container: docker-compose down");
-    log("2. List available images: docker images easy-hunting");
+    log("2. List available images: docker images huntify");
     log(
-      "3. Run previous image: docker run -d -p 3000:3000 easy-hunting:previous"
+      "3. Run previous image: docker run -d -p 3000:3000 huntify:previous"
     );
     log("4. Or rebuild from previous commit and restart");
     throw error;

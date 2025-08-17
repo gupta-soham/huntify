@@ -157,13 +157,6 @@ export default function Home() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedContent, setGeneratedContent] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-  const [aiStatus, setAiStatus] = useState<{
-    tested: boolean;
-    working: boolean;
-  }>({
-    tested: false,
-    working: false,
-  });
   const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<
     (() => void) | null
@@ -206,66 +199,6 @@ export default function Home() {
     };
 
     checkProfile();
-  }, []);
-
-  // Test AI connection on component mount
-  React.useEffect(() => {
-    let isMounted = true;
-
-    const testAiConnection = async () => {
-      try {
-        console.log("Testing AI connection...");
-        const response = await fetch("/api/test-ai");
-        const data = await response.json();
-        console.log("AI test response:", data);
-
-        if (!isMounted) return; // Prevent state updates if component unmounted
-
-        if (!data.success) {
-          // Handle specific error types
-          if (data.error === "RATE_LIMIT_EXCEEDED") {
-            console.error("API rate limit exceeded");
-            setAiStatus({ tested: true, working: false });
-          } else if (data.error === "INVALID_API_KEY") {
-            console.error("Invalid API key");
-            setError("The Google Gemini API key is invalid or not configured.");
-            import("sonner").then(({ toast }) => {
-              toast.error("API Key Invalid", {
-                description:
-                  "The Google Gemini API key is invalid or not configured.",
-                duration: 5000,
-              });
-            });
-            setAiStatus({ tested: true, working: false });
-          } else {
-            console.error("AI connection failed:", data.message);
-            setError("Failed to connect to AI service.");
-            import("sonner").then(({ toast }) => {
-              toast.error("AI Connection Failed", {
-                description: "Failed to connect to AI service.",
-                duration: 5000,
-              });
-            });
-            setAiStatus({ tested: true, working: false });
-          }
-        } else {
-          console.log("AI test successful:", data.message);
-          setAiStatus({ tested: true, working: true });
-        }
-      } catch (error) {
-        console.error("Error testing AI connection:", error);
-        setError(
-          "Failed to connect to AI service. Please check your network connection."
-        );
-        setAiStatus({ tested: true, working: false });
-      }
-    };
-
-    testAiConnection();
-
-    return () => {
-      isMounted = false;
-    };
   }, []);
 
   // Handle browser navigation/refresh with unsaved changes
@@ -611,30 +544,6 @@ export default function Home() {
             </h2>
 
             <SignedIn>
-              {aiStatus.tested && !aiStatus.working && (
-                <div className="mb-8 p-5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl">
-                  <div className="flex items-start gap-3">
-                    <svg
-                      className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <div>
-                      <p className="font-semibold">AI Service Using Fallback</p>
-                      <p className="text-sm mt-1 text-amber-700">
-                        Content generation will work with simplified responses.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {error && (
                 <div className="mb-8 p-5 bg-red-50 border border-red-200 text-red-800 rounded-xl">
                   <div className="flex items-start gap-3">

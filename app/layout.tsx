@@ -1,7 +1,7 @@
 import { ConditionalNavigation } from "@/components/ConditionalNavigation";
 import { Toaster } from "@/components/ui/sonner";
 import { ClerkProvider } from "@clerk/nextjs";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Lora, Outfit, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -24,9 +24,63 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Huntify - AI-Powered LaTeX Resume Optimization",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://huntify.vercel.app"
+  ),
+  title: {
+    default: "Huntify — AI-Powered LaTeX Resume Optimization",
+    template: `%s | Huntify`,
+  },
   description:
-    "Hunt your dream job with AI-tailored LaTeX resumes. Generate optimized cover letters, cold emails and social media outreach while analyzing company insights.",
+    "Hunt your dream job with AI-tailored LaTeX resumes. Generate optimized cover letters, cold emails and social media outreach while analyzing company insights for targeted job applications.",
+  keywords: [
+    "resume",
+    "LaTeX",
+    "AI",
+    "job hunting",
+    "cover letter",
+    "career",
+    "job application",
+    "resume optimization",
+    "cold email",
+    "social media outreach",
+    "company research",
+    "job search",
+    "professional development",
+  ],
+  authors: [{ name: "Huntify Team" }],
+
+  // Open Graph
+  openGraph: {
+    title: "Huntify — AI-Powered LaTeX Resume Optimization",
+    description:
+      "Hunt your dream job with AI-tailored LaTeX resumes. Generate optimized cover letters, cold emails and social media outreach while analyzing company insights.",
+    images: ["/og.png"],
+    siteName: "Huntify",
+    type: "website",
+  },
+
+  // Twitter Card
+  twitter: {
+    card: "summary_large_image",
+    title: "Huntify — AI-Powered LaTeX Resume Optimization",
+    description:
+      "Hunt your dream job with AI-tailored LaTeX resumes. Generate optimized cover letters and company insights for targeted applications.",
+    images: ["/og.png"],
+    creator: "@sohamgpt",
+  },
+
+  // Additional metadata
+  icons: {
+    icon: "/favicon.ico",
+  },
+};
+
+// Add viewport export as recommended by Next.js
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
