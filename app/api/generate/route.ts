@@ -6,12 +6,13 @@ import {
   generateFallbackCoverLetter,
   generateFallbackResumeOptimization,
   generateFallbackPlatformMessage,
-  generateFallbackColdEmail,
+  generatePersonalizedColdEmail,
   COVER_LETTER_PROMPT,
   RESUME_OPTIMIZATION_PROMPT,
   PLATFORM_MESSAGE_PROMPT,
   COLD_EMAIL_PROMPT,
 } from "@/lib/ai";
+import { getResumeContent } from "@/app/actions/users";
 import { researchCompany, generateApplicationStrategy } from "@/lib/company-research";
 import { researchRecruiterProfile, shouldResearchProfile, extractUsernameFromUrl } from "@/lib/profile-research";
 import { getProfileSummary } from "@/lib/profile-service";
@@ -51,6 +52,15 @@ async function handleGeneration(req: NextRequest): Promise<Response> {
         { error: "Missing required fields: jobTitle, companyName, companyWebsite, jobDescription, companySize, and outputType are required" },
         { status: 400 }
       );
+    }
+
+    // Fetch user resume content for signature extraction
+    let resumeContent: string | null = null;
+    try {
+      resumeContent = await getResumeContent();
+      console.log("Resume content loaded:", resumeContent ? "Yes" : "No");
+    } catch (error) {
+      console.warn("Failed to fetch resume content:", error);
     }
 
     // Fetch user profile for personalization
@@ -161,26 +171,7 @@ Application Strategy:
           mappedCompanySize as any
         );
 
-        profileResearch = `
-Platform: ${research.platform}
-Professional Insights:
-${research.professionalInsights.map(insight => `• ${insight}`).join('\n')}
-
-Messaging Strategy:
-${research.messagingStrategy.map(strategy => `• ${strategy}`).join('\n')}
-
-${research.riskFactors.length > 0 ? `Risk Factors:
-${research.riskFactors.map(risk => `• ${risk}`).join('\n')}` : ''}
-        `.trim();
-
-        console.log("Profile research completed for", platform, {
-          insights: research.professionalInsights.length,
-          strategies: research.messagingStrategy.length,
-          roleType: research.roleType,
-          appropriateForReferral: research.appropriateForReferral
-        });
-
-        // Store detailed profile research results
+        // Store detailed profile research results in JSON format
         profileResearch = JSON.stringify({
           platform: research.platform,
           name: research.name,
@@ -200,6 +191,15 @@ ${research.riskFactors.map(risk => `• ${risk}`).join('\n')}` : ''}
           researchedAt: new Date().toISOString()
         });
 
+        console.log("Profile research completed for", platform, {
+          name: research.name,
+          headline: research.headline,
+          insights: research.professionalInsights.length,
+          strategies: research.messagingStrategy.length,
+          roleType: research.roleType,
+          appropriateForReferral: research.appropriateForReferral
+        });
+
       } catch (error) {
         console.warn("Failed to research profile:", error);
         profileResearch = `Platform-specific guidance for ${platform}:
@@ -209,12 +209,12 @@ ${research.riskFactors.map(risk => `• ${risk}`).join('\n')}` : ''}
       }
     }
 
-    // Research LinkedIn profile for cold emails
+    // Research LinkedIn profile for cold emails (research the RECRUITER'S profile)
     let linkedinResearch = "No LinkedIn profile research available.";
 
     if (outputType === "coldEmail" && linkedinProfile) {
       try {
-        console.log(`Researching LinkedIn profile for cold email: ${linkedinProfile}`);
+        console.log(`Researching recruiter's LinkedIn profile for cold email: ${linkedinProfile}`);
 
         const username = extractUsernameFromUrl(linkedinProfile, 'linkedin');
         const mappedCompanySize = companySize === 'startup' ? 'startup' :
@@ -229,26 +229,36 @@ ${research.riskFactors.map(risk => `• ${risk}`).join('\n')}` : ''}
           mappedCompanySize as any
         );
 
-        linkedinResearch = `
-Personal LinkedIn Profile Analysis:
-Professional Background: ${research.headline || 'Not available'}
-Experience Level: ${research.experience || 'Not specified'}
-Company: ${research.company || 'Not specified'}
+        // Store detailed LinkedIn research results for the recruiter in JSON format
+        linkedinResearch = JSON.stringify({
+          platform: research.platform,
+          name: research.name,
+          headline: research.headline,
+          location: research.location,
+          company: research.company,
+          experience: research.experience,
+          connections: research.connections,
+          followers: research.followers,
+          profileUrl: research.profileUrl,
+          recentActivity: research.recentActivity,
+          professionalInsights: research.professionalInsights,
+          messagingStrategy: research.messagingStrategy,
+          riskFactors: research.riskFactors,
+          roleType: research.roleType,
+          appropriateForReferral: research.appropriateForReferral,
+          researchedAt: new Date().toISOString()
+        });
 
-Professional Insights:
-${research.professionalInsights.map(insight => `• ${insight}`).join('\n')}
-
-Personal Branding Elements:
-• Use professional tone that matches your LinkedIn presence
-• Reference your background and experience level appropriately
-• Align cold email approach with your professional positioning
-        `.trim();
-
-        console.log("LinkedIn profile research completed for cold email");
+        console.log("Recruiter LinkedIn profile research completed for cold email", {
+          name: research.name,
+          headline: research.headline,
+          company: research.company,
+          insights: research.professionalInsights.length
+        });
 
       } catch (error) {
-        console.warn("Failed to research LinkedIn profile:", error);
-        linkedinResearch = "LinkedIn profile research unavailable - use standard professional approach.";
+        console.warn("Failed to research recruiter's LinkedIn profile:", error);
+        linkedinResearch = "Recruiter LinkedIn profile research unavailable - use standard professional approach.";
       }
     }
 
@@ -324,9 +334,10 @@ Personal Branding Elements:
       } else if (outputType === "resumeOptimization") {
         fallbackContent = generateFallbackResumeOptimization(jobTitle, requiresVisaSponsorship, roleLevel);
       } else if (outputType === "platformMessage") {
-        fallbackContent = generateFallbackPlatformMessage(jobTitle, companyName, platform || "linkedin");
+        fallbackContent = generateFallbackPlatformMessage(jobTitle, companyName, platform || "linkedin", resumeContent || undefined, profileResearch);
       } else if (outputType === "coldEmail") {
-        fallbackContent = generateFallbackColdEmail(jobTitle, companyName);
+        // Use personalized cold email with resume content and profile research
+        fallbackContent = generatePersonalizedColdEmail(jobTitle, companyName, undefined, resumeContent || undefined, linkedinResearch);
       }
 
       // Return the fallback content as a plain text response
@@ -374,9 +385,12 @@ Personal Branding Elements:
             updateData.companyResearch = companyResearch;
           }
 
-          // Store profile research in the dedicated field
+          // Store profile research in the dedicated field (both platform and LinkedIn research)
           if (profileResearch && profileResearch !== "No profile research available.") {
             updateData.profileResearch = profileResearch;
+          } else if (linkedinResearch && linkedinResearch !== "No LinkedIn profile research available.") {
+            // If no platform research but we have LinkedIn research, store that
+            updateData.profileResearch = linkedinResearch;
           }
 
           if (Object.keys(updateData).length > 0) {
@@ -413,9 +427,10 @@ Personal Branding Elements:
       } else if (outputType === "resumeOptimization") {
         fallbackContent = generateFallbackResumeOptimization(jobTitle, requiresVisaSponsorship, roleLevel);
       } else if (outputType === "platformMessage") {
-        fallbackContent = generateFallbackPlatformMessage(jobTitle, companyName, platform || "linkedin");
+        fallbackContent = generateFallbackPlatformMessage(jobTitle, companyName, platform || "linkedin", resumeContent || undefined, profileResearch);
       } else if (outputType === "coldEmail") {
-        fallbackContent = generateFallbackColdEmail(jobTitle, companyName);
+        // Use personalized cold email with resume content and profile research
+        fallbackContent = generatePersonalizedColdEmail(jobTitle, companyName, undefined, resumeContent || undefined, linkedinResearch);
       }
 
       // Return the fallback content as a plain text response

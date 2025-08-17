@@ -1,4 +1,5 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { extractResumeSignature, formatEmailSignature, getRecruiterGreeting } from "./resume-signature-extractor";
 
 // Check if API key is set
 const hasApiKey = !!process.env.GOOGLE_API_KEY;
@@ -152,18 +153,35 @@ export function generateFallbackResumeOptimization(jobTitle: string, requiresVis
 - Excessive personal details${roleLevelSection}${visaSponsorshipSection}`;
 }
 
-export function generateFallbackPlatformMessage(jobTitle: string, companyName: string, platform: string = "linkedin") {
+export function generateFallbackPlatformMessage(
+  jobTitle: string,
+  companyName: string,
+  platform: string = "linkedin",
+  resumeContent?: string,
+  profileResearch?: string
+) {
+  // Extract user signature from resume (this is the sender's info)
+  const signature = resumeContent ? extractResumeSignature(resumeContent) : {};
+
+  // Get appropriate greeting for the recruiter
+  const greeting = getRecruiterGreeting(profileResearch);
+
+  // Use extracted details from resume or fallback placeholders
+  const senderName = signature.name || '[Your Name]';
+
   if (platform === "linkedin") {
-    return `Hi [Recipient Name],
+    const recipientName = profileResearch ? getRecruiterName(profileResearch) : '[Recipient Name]';
+
+    return `Hi ${recipientName},
 
 I noticed your company ${companyName} is hiring for the ${jobTitle} position and I'm very interested in this opportunity. My background includes 5+ years of experience in similar roles, with particular expertise in [relevant skill] and [relevant skill].
 
 I'd love to discuss how my experience could benefit your team. Would you be open to a brief conversation about the role?
 
 Thanks for considering,
-[Your Name]`;
+${senderName}`;
   } else if (platform === "twitter") {
-    return `Hi @[CompanyHandle]! I'm excited about your ${jobTitle} opening. With experience in [key skill] and [key skill], I'd love to connect about how I can contribute to ${companyName}. DM open!`;
+    return `Hi @[CompanyHandle]! I'm excited about your ${jobTitle} opening. With experience in [key skill] and [key skill], I'd love to connect about how I can contribute to ${companyName}. DM open! - ${senderName}`;
   } else {
     return `Hello,
 
@@ -172,39 +190,82 @@ I'm reaching out regarding the ${jobTitle} position at ${companyName}. With my b
 I'd appreciate the opportunity to discuss this role further. Would you be available for a brief conversation?
 
 Best regards,
-[Your Name]`;
+${senderName}`;
   }
 }
 
-export function generateFallbackColdEmail(jobTitle: string, companyName: string) {
+// Helper function to extract recruiter name from profile research
+function getRecruiterName(profileResearch?: string): string | null {
+  if (!profileResearch || profileResearch === "No profile research available." || profileResearch === "No LinkedIn profile research available.") {
+    return null;
+  }
+
+  try {
+    const research = JSON.parse(profileResearch);
+
+    if (research.name && typeof research.name === 'string' && research.name.trim().length > 0) {
+      const recruiterName = research.name.trim();
+      // Validate it looks like a real name
+      if (recruiterName.match(/^[A-Za-z\s\-\.]+$/) && recruiterName.length > 1 && recruiterName.length < 50) {
+        // Extract first name if full name is provided
+        return recruiterName.split(' ')[0];
+      }
+    }
+  } catch (error) {
+    console.warn('Error parsing profile research for recruiter name:', error);
+  }
+
+  return null;
+}
+
+export function generatePersonalizedColdEmail(
+  jobTitle: string,
+  companyName: string,
+  linkedinProfile?: { name?: string, headline?: string, url?: string },
+  resumeContent?: string,
+  profileResearch?: string
+) {
+  // Extract user signature from resume (this is the sender's info)
+  const signature = resumeContent ? extractResumeSignature(resumeContent) : {};
+
+  // Get appropriate greeting for the recruiter
+  const greeting = getRecruiterGreeting(profileResearch);
+
+  // Use extracted details from resume or fallback placeholders
+  const senderName = signature.name || linkedinProfile?.name || '[Your Name]';
+  const senderPhone = signature.phone || '[Your Phone]';
+  const senderEmail = signature.email || '[Your Email]';
+  const senderLinkedIn = signature.linkedinUrl || linkedinProfile?.url || '[Your LinkedIn]';
+  const senderHeadline = linkedinProfile?.headline ? ` (${linkedinProfile.headline})` : '';
+
   return `SUBJECT LINE OPTIONS:
-1. Experienced [Your Profession] Interested in ${jobTitle} Role at ${companyName}
-2. Adding Value to ${companyName} as Your Next ${jobTitle}
-3. [Mutual Connection Name] Suggested I Contact You About the ${jobTitle} Position
+1. ${jobTitle} Application – ${senderName} Ready to Add Value to ${companyName}
+2. ${jobTitle} at ${companyName} – Experienced Professional with Proven Results
+3. ${jobTitle} Inquiry – ${senderName} Interested in Contributing to ${companyName}'s Success
 
 EMAIL BODY:
-Dear [Recipient Name],
+${greeting},
 
-I hope this email finds you well. I recently came across the ${jobTitle} position at ${companyName} and was immediately drawn to the opportunity based on my background in [relevant field] and your company's impressive work in [company achievement or project].
+I am reaching out to express my interest in the ${jobTitle} position at ${companyName}. With a proven track record in [relevant field], I am eager to bring my skills and experience to your team.
 
-My experience includes:
+My background includes:
 • [Relevant achievement with metrics]
 • [Relevant skill or qualification]
 • [Relevant project or responsibility]
 
-What particularly excites me about ${companyName} is [specific company initiative, value, or project]. I believe my skills in [key skill] and [key skill] would allow me to make meaningful contributions to your team.
+I am particularly drawn to ${companyName} because of [specific company initiative, value, or project]. I believe my expertise in [key skill] and [key skill] aligns well with your current needs and future goals.
 
-I'd welcome the opportunity to discuss how my background aligns with your needs for this role. Would you be available for a 15-minute call next week?
+I would appreciate the opportunity to discuss how I can contribute to ${companyName} in this role. Are you available for a brief call next week?
 
-Thank you for considering my application. I look forward to potentially working together.
+Thank you for your time and consideration. I look forward to your response.
 
 Best regards,
-[Your Name]
-[Your Phone]
-[Your LinkedIn]`;
-}
-
-// Prompt templates for different generation types
+${senderName}${senderHeadline}
+${senderPhone}
+${senderEmail}
+${senderLinkedIn}
+`;
+}// Prompt templates for different generation types
 export const COVER_LETTER_PROMPT = `
 Create a professional cover letter for a {jobTitle} position at {companyName} with the following job description:
 
@@ -391,12 +452,14 @@ Create a personalized message that feels authentic and represents the candidate'
 `;
 
 export const COLD_EMAIL_PROMPT = `
-Create a cold email for a {jobTitle} role at {companyName} using a sequential thinking approach to maximize personalization and impact. Follow these guidelines:
+Create a professional cold email FROM the job candidate TO a recruiter/hiring manager for a {jobTitle} role at {companyName}. 
+
+IMPORTANT: This email is written BY the candidate TO apply for the job, NOT from a recruiter reaching out to the candidate.
 
 1. **Length**: If the email exceeds 1200 characters, include a TL;DR summary at the top to keep it short and impactful.
 2. **Personalization**: If possible, address the recipient by their first name and mention any mutual connections, shared background, or your genuine interest in the company's mission.
 3. **Accomplishments**: Mention 1-2 key achievements that are directly relevant to the role, e.g., specific projects or results.
-4. **Clear Ask**: Be direct about your request, such as, "I'd like to interview for the [specific role] at [Company]."
+4. **Clear Ask**: Be direct about your request, such as, "I'd like to interview for the {jobTitle} at {companyName}."
 
 Job description:
 {jobDescription}
@@ -408,66 +471,57 @@ Requires visa sponsorship: {requiresVisaSponsorship}
 Company Research Insights:
 {companyResearch}
 
-LinkedIn Profile Research:
+Recruiter/Hiring Manager LinkedIn Research (JSON format):
 {linkedinResearch}
 
-User Profile Information:
+Candidate's Profile Information:
 {userProfile}
 
-Use the user's actual profile to create a personalized email:
-1. Include their real name, contact information and professional details
+Email Guidelines:
+1. **Perspective**: Write from the candidate's perspective expressing interest in the role
+2. **Greeting**: If recruiter research JSON contains a "name" field, address them by first name (e.g., "Dear [FirstName]" or "Hi [FirstName]"), otherwise use "Dear Sir/Madam"
+3. **Opening**: Express genuine interest in the specific role and company
+4. **Body**: Highlight the candidate's relevant experience, skills and achievements
+5. **Value Proposition**: Explain why the candidate would be a good fit for this role
+6. **Call to Action**: Request an interview or conversation about the opportunity
+7. **Professional Tone**: Maintain a professional, respectful and enthusiastic tone
+
+Use the candidate's actual profile to create a personalized email:
+1. Include their real name and contact information in the signature
 2. Reference their specific skills, experience and achievements relevant to the {roleLevel} role
 3. Mention their current role and years of experience
 4. Highlight relevant projects, technologies, or certifications
 5. Use their actual educational background if relevant
-6. Include proper email signature with their contact information
 
-Role level considerations:
-- Tailor the tone and approach to match {roleLevel} expectations
-- For senior roles, emphasize leadership experience and strategic thinking
-- For entry-level roles, focus on potential, education and enthusiasm
-- For founding engineer roles, highlight startup experience and versatility
+If recruiter research JSON is available and valid, parse it to:
+1. Extract the recruiter's name from the "name" field and use their first name in greeting
+2. Reference their role/headline if appropriate for context
+3. Tailor the messaging based on their "roleType" and "messagingStrategy" fields
+4. Use insights from "professionalInsights" to customize the approach
 
 Visa sponsorship considerations:
-{requiresVisaSponsorship} === "true" ? "- Address visa sponsorship professionally and positively
+If {requiresVisaSponsorship} is true:
+- Address visa sponsorship professionally and positively
 - Emphasize remote work capabilities and flexibility
 - Highlight international experience as an asset
 - Mention cross-cultural collaboration skills
-- Position global perspective as valuable to the company" : ""}
-
-Use the research insights to:
-1. Reference specific funding rounds, growth milestones, or recent news
-2. Show understanding of the company's industry and current trajectory
-3. Align their actual value proposition with the company's growth stage and needs
-4. Create subject lines that reference timely company developments
-5. If LinkedIn profile research is available, subtly incorporate personal branding elements
-
-Apply a step-by-step, sequential thinking process to:
-- Break down the email into logical sections (subject, greeting, intro, achievements, ask, closing, signature, follow-up)
-- Ensure each section is concise, relevant and personalized
-- Check for clarity, impact and adherence to the above guidelines
+- Position global perspective as valuable to the company
 
 Create a professional, personalized cold email that:
-- Uses the candidate's real information (no placeholders)
 - Demonstrates genuine knowledge of the company
-- Highlights their most relevant qualifications for this specific role level
 - Shows clear value proposition based on their actual background
 - Addresses visa sponsorship considerations if applicable
-- Includes proper professional email formatting
 - Has compelling subject lines that stand out
 
-Format the response as follows:
+Format the response as:
 
 SUBJECT LINE OPTIONS:
-1. [First subject line - reference company growth/funding with candidate's expertise]
-2. [Second subject line - focus on candidate's specific value for the role level]
-3. [Third subject line - industry/stage-specific approach with personal touch]
+1. [Professional subject line mentioning the role and candidate's key strength]
+2. [Subject line referencing company growth/mission with candidate's expertise]  
+3. [Direct subject line with role title and candidate's value proposition]
 
 EMAIL BODY:
-[Complete email text with natural integration of company insights and candidate's actual profile]
-
-EMAIL SIGNATURE:
-[Professional signature with candidate's actual contact information]
+[Complete email FROM the candidate TO the recruiter expressing interest in the role]
 `;
 
 export const CONTACT_FINDER_PROMPT = `

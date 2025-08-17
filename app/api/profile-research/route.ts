@@ -293,7 +293,7 @@ function extractLinkedInProfile($: cheerio.CheerioAPI, profileUrl: string) {
     };
 
     try {
-        // Try to extract name from various possible selectors (updated for current LinkedIn)
+        // Enhanced name extraction with more current LinkedIn selectors
         const nameSelectors = [
             'h1.text-heading-xlarge',
             'h1[data-anonymize="person-name"]',
@@ -303,18 +303,30 @@ function extractLinkedInProfile($: cheerio.CheerioAPI, profileUrl: string) {
             '.pv-top-card .pv-top-card__name',
             '.pv-top-card--list .pv-top-card__name',
             'h1.top-card-layout__title',
-            '.artdeco-entity-lockup__title h1'
+            '.artdeco-entity-lockup__title h1',
+            '.pv-text-details__left-panel .text-heading-xlarge',
+            'h1.inline.t-24.v-align-middle.break-words',
+            '.pv-top-card-profile-picture__container + div h1',
+            // Additional selectors for 2024+ LinkedIn structure
+            '[data-generated-suggestion-target="urn:li:fsd_profile"] h1',
+            '.pv-text-details__left-panel .text-heading-xlarge',
+            '.core-section-container__content h1'
         ];
 
         for (const selector of nameSelectors) {
             const nameEl = $(selector).first();
             if (nameEl.length && nameEl.text().trim()) {
-                profile.name = nameEl.text().trim();
-                break;
+                const nameText = nameEl.text().trim();
+                // Filter out common non-name text
+                if (!nameText.includes('LinkedIn') && !nameText.includes('Profile') && nameText.length > 1) {
+                    profile.name = nameText;
+                    console.log(`👤 Name extracted: ${profile.name}`);
+                    break;
+                }
             }
         }
 
-        // Try to extract headline (updated selectors)
+        // Enhanced headline extraction with more current selectors
         const headlineSelectors = [
             '.text-body-medium.break-words',
             '.pv-text-details__left-panel .text-body-medium',
@@ -323,14 +335,27 @@ function extractLinkedInProfile($: cheerio.CheerioAPI, profileUrl: string) {
             '.pv-top-card .pv-top-card__headline',
             '.top-card-layout__headline',
             '.artdeco-entity-lockup__subtitle',
-            '.pv-shared-text-with-see-more .visually-hidden'
+            '.pv-shared-text-with-see-more .visually-hidden',
+            '.text-body-medium.t-black',
+            '.pv-text-details__left-panel .text-body-medium.break-words',
+            // Additional selectors for current LinkedIn structure
+            '.pv-text-details__left-panel .text-body-medium.t-black',
+            '.pv-top-card__headline .pv-shared-text-with-see-more',
+            '.core-section-container__content .text-body-medium'
         ];
 
         for (const selector of headlineSelectors) {
             const headlineEl = $(selector).first();
             if (headlineEl.length && headlineEl.text().trim()) {
-                profile.headline = headlineEl.text().trim();
-                break;
+                const headlineText = headlineEl.text().trim();
+                // Filter out location text and other non-headline content
+                if (!headlineText.match(/^\d+\s*(connection|follower)/i) &&
+                    !headlineText.includes('LinkedIn Member') &&
+                    headlineText.length > 3) {
+                    profile.headline = headlineText;
+                    console.log(`💼 Headline extracted: ${profile.headline}`);
+                    break;
+                }
             }
         }
 
