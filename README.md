@@ -177,7 +177,6 @@ npm run health:check         # Health check endpoint test
 The application features a streamlined credit-based billing system that:
 
 - **Credit management** with automatic reset cycles
-- **Real-time usage tracking** via UsageIndicator component
 - **Webhook integration** for subscription updates
 - **Rate limiting** to prevent excessive API usage
 - **Graceful fallbacks** when external services fail

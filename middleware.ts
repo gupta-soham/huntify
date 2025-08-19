@@ -50,10 +50,10 @@ export const config = {
    * - _next/static (static files)
    * - _next/image (image optimization files)
    * - favicon.ico (favicon file)
-   * - public folder files (images, icons, etc.)
+  * - public folder files (images, icons, media, etc.)
    */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm)$).*)",
     "/",
     "/(api|trpc)(.*)"
   ],

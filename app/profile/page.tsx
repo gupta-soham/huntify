@@ -566,13 +566,13 @@ export default function Profile() {
             <TabsContent value="resume">
               <Card>
                 <CardHeader>
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-3">
                     <div className="flex items-center gap-2">
                       <FileText size={20} className="text-blue-600" />
                       <CardTitle>Your Resume</CardTitle>
                     </div>
                     {!isEditing && userProfile?.resumeContent && (
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2 w-full sm:w-auto justify-center sm:justify-end">
                         <Button asChild size="sm">
                           <Link href="/resume/tailor">
                             <FileText size={16} />
@@ -611,7 +611,7 @@ export default function Profile() {
                       <Textarea
                         value={resumeContent}
                         onChange={(e) => setResumeContent(e.target.value)}
-                        className="w-full h-96 font-mono text-sm resize-none"
+                        className="w-full h-64 sm:h-96 font-mono text-sm resize-y"
                         placeholder="Paste your resume content here (LaTeX format supported)"
                       />
                       <div className="mt-4">
@@ -633,7 +633,7 @@ export default function Profile() {
                             </span>
                           </div>
                         )}
-                        <div className="flex justify-end gap-4">
+                        <div className="flex flex-col sm:flex-row justify-end gap-4">
                           <Button
                             variant="outline"
                             onClick={() => setIsEditing(false)}
@@ -655,11 +655,11 @@ export default function Profile() {
                   ) : (
                     <div>
                       {userProfile?.resumeContent ? (
-                        <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md whitespace-pre-wrap font-mono text-sm text-gray-900 dark:text-white h-96 overflow-y-auto border border-gray-100 dark:border-gray-600">
+                        <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md whitespace-pre-wrap font-mono text-sm text-gray-900 dark:text-white h-64 sm:h-96 overflow-y-auto border border-gray-100 dark:border-gray-600">
                           {userProfile.resumeContent}
                         </div>
                       ) : (
-                        <div className="text-center py-16 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-100 dark:border-gray-600">
+                        <div className="text-center py-12 sm:py-16 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-100 dark:border-gray-600">
                           <p className="text-gray-500 dark:text-gray-400 mb-4">
                             No resume content saved yet
                           </p>
@@ -675,10 +675,12 @@ export default function Profile() {
                     </div>
                   )}
                   {!isEditing && userProfile?.resumeContent && (
-                    <div className="mt-4 flex justify-end">
+                    <div className="mt-4 flex justify-center sm:justify-end">
                       <ResumePdfDownload
                         resumeContent={userProfile.resumeContent}
-                        fileName={`${user?.fullName || user?.firstName || "resume"}.pdf`}
+                        fileName={`${
+                          user?.fullName || user?.firstName || "resume"
+                        }.pdf`}
                       />
                     </div>
                   )}

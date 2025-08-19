@@ -1,12 +1,12 @@
 import {
-  ArrowRight,
-  CheckCircle,
-  Star,
-  Sparkles,
-  Linkedin,
-  Twitter,
-  Github,
-} from "lucide-react";
+  AutoApplyIcon,
+  ColdEmailIcon,
+  CompanyIntelIcon,
+  CoverLetterIcon,
+  LaTeXIcon,
+  SocialOutreachIcon,
+} from "@/components/FeatureIcons";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,17 +15,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { VideoPopup } from "@/components/VideoPopup";
 import {
-  LaTeXIcon,
-  ColdEmailIcon,
-  CoverLetterIcon,
-  SocialOutreachIcon,
-  CompanyIntelIcon,
-  AutoApplyIcon,
-} from "@/components/FeatureIcons";
-import Link from "next/link";
+  ArrowRight,
+  CheckCircle,
+  Github,
+  Linkedin,
+  Sparkles,
+  Star,
+  Twitter,
+} from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function LandingPage() {
   return (
@@ -66,13 +67,15 @@ export default function LandingPage() {
                   <ArrowRight className="ml-3 h-5 w-5" />
                 </Link>
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="px-10 py-6 text-lg font-semibold border-border bg-card hover:bg-accent shadow-tweakcn hover:border-primary/30 transition-all duration-300"
-              >
-                View Demo
-              </Button>
+              <VideoPopup>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="px-10 py-6 text-lg font-semibold border-border bg-card hover:bg-accent shadow-tweakcn hover:border-primary/30 transition-all duration-300"
+                >
+                  View Demo
+                </Button>
+              </VideoPopup>
             </div>
 
             <div className="flex items-center justify-center space-x-12 pt-8">
@@ -675,13 +678,15 @@ export default function LandingPage() {
                 <ArrowRight className="ml-3 h-6 w-6" />
               </Link>
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="px-12 py-6 text-xl font-bold border-border bg-card hover:bg-accent shadow-tweakcn-sm hover:border-primary/30 transition-all duration-300"
-            >
-              View Demo
-            </Button>
+            <VideoPopup>
+              <Button
+                size="lg"
+                variant="outline"
+                className="px-12 py-6 text-xl font-bold border-border bg-card hover:bg-accent shadow-tweakcn-sm hover:border-primary/30 transition-all duration-300"
+              >
+                View Demo
+              </Button>
+            </VideoPopup>
           </div>
           <p className="text-muted-foreground text-lg mt-8 font-medium">
             <Link
