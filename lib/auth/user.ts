@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import type { User, NewUser } from "@/lib/db/schema";
+import { CreditManagementService } from "@/lib/billing/credit-management-service";
 
 /**
  * Get the current authenticated user from the database
@@ -65,6 +66,14 @@ export async function createOrUpdateUser(userData: {
                     email: userData.email,
                 })
                 .returning();
+
+            // Initialize credits for new user with free plan
+            try {
+                await CreditManagementService.initializeUserCredits(userData.clerkId, 'free');
+                // console.log(`Created new user ${userData.clerkId} with free plan and initialized credits`);
+            } catch (creditError) {
+                console.error(`Failed to initialize credits for user ${userData.clerkId}:`, creditError);
+            }
 
             return newUser;
         }

@@ -6,7 +6,7 @@
 import { db } from '../db';
 import { userCredits, userSubscriptions } from '../db/schema';
 import { eq, sql } from 'drizzle-orm';
-import { type GenerationType, getPlanGenerationLimit } from './plans';
+import { type GenerationType, getPlanGenerationLimit, FREE_TIER } from './plans';
 
 export class CreditManagementService {
     /**
@@ -131,14 +131,14 @@ export class CreditManagementService {
         nextResetDate: Date | null;
         daysUntilReset: number;
     } {
-        // Return conservative fallback values
+        // Return conservative fallback values based on free tier
         const nextMonth = new Date();
         nextMonth.setMonth(nextMonth.getMonth() + 1, 1);
         nextMonth.setHours(0, 0, 0, 0);
 
         return {
-            creditsRemaining: 5, // Conservative fallback
-            totalCredits: 10,
+            creditsRemaining: FREE_TIER.generationLimit,
+            totalCredits: FREE_TIER.generationLimit,
             nextResetDate: nextMonth,
             daysUntilReset: Math.ceil((nextMonth.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
         };

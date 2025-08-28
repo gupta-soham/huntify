@@ -6,6 +6,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { FREE_TIER } from './plans';
 
 export interface CreditStatus {
     creditsRemaining: number;
@@ -97,10 +98,10 @@ class ClientCreditManager {
         } catch (error) {
             console.error('Error fetching credits:', error);
 
-            // Return fallback status
+            // Return fallback status based on free tier
             const fallbackStatus: CreditStatus = {
                 creditsRemaining: 0,
-                totalCredits: 10,
+                totalCredits: FREE_TIER.generationLimit,
                 nextResetDate: null,
                 daysUntilReset: 0,
                 canGenerate: false,
@@ -194,7 +195,7 @@ class ClientCreditManager {
 export function useCredits() {
     const [creditStatus, setCreditStatus] = useState<CreditStatus>({
         creditsRemaining: 0,
-        totalCredits: 0,
+        totalCredits: FREE_TIER.generationLimit,
         nextResetDate: null,
         daysUntilReset: 0,
         canGenerate: false,

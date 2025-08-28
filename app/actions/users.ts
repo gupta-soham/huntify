@@ -12,6 +12,7 @@ import {
 import type { User } from "@/lib/db/schema";
 import type { ProfileUpdateData } from "@/lib/types/profile";
 import { ProfileService } from "@/lib/profile-service";
+import { CreditManagementService } from "@/lib/billing/credit-management-service";
 
 /**
  * Update the resume content for the current user and automatically parse structured data
@@ -191,7 +192,14 @@ export async function createUser(userData: {
                 })
                 .returning();
 
-            console.log(`Created new user ${userData.clerkId} with free plan`);
+            // Initialize credits for new user with free plan
+            try {
+                await CreditManagementService.initializeUserCredits(userData.clerkId, 'free');
+                // console.log(`Created new user ${userData.clerkId} with free plan and initialized credits`);
+            } catch (creditError) {
+                console.error(`Failed to initialize credits for user ${userData.clerkId}:`, creditError);
+            }
+
             return newUser;
         }, "create user");
     } catch (error) {
@@ -301,7 +309,14 @@ export async function createOrUpdateUser(): Promise<User> {
                     })
                     .returning();
 
-                console.log(`Created new user ${userId} with free plan`);
+                // Initialize credits for new user with free plan
+                try {
+                    await CreditManagementService.initializeUserCredits(userId, 'free');
+                    // console.log(`Created new user ${userId} with free plan and initialized credits`);
+                } catch (creditError) {
+                    console.error(`Failed to initialize credits for user ${userId}:`, creditError);
+                }
+
                 return newUser;
             }
         }, "create or update user");
